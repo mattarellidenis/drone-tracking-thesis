@@ -2,7 +2,7 @@
 
 **A camera on a motorised head that finds a flying drone and keeps it centred in the image, in real time, on an embedded computer.**
 
-Master's thesis in Artificial Intelligence & Cybersecurity (double degree, University of Udine and University of Klagenfurt).
+Master's thesis in Artificial Intelligence & Cybersecurity
 
 <!-- Hero media: a short GIF or video of the head following a drone.
      Video: drag an .mp4 into the README editor on GitHub and paste the generated link here. -->
@@ -35,14 +35,14 @@ It is built entirely from off-the-shelf parts. The filmmaking head has no public
 | Part | Role |
 |---|---|
 | GoPro HERO7 Black | Camera (1920×1080, 50 fps) |
-| Elgato Cam Link 4K | Brings the camera's HDMI video into the computer over USB |
-| NVIDIA Jetson Orin Nano | Runs the whole loop: detection, filtering, control |
+| Elgato Cam Link 4K | Capture the GoPro video stream and forward it to the computer over USB |
+| NVIDIA Jetson Orin Nano | Embedded computer running the tracking loop |
 | Edelkrone HeadPLUS PRO v3 | Motorised pan–tilt head, commanded over Bluetooth Low Energy |
 
 ## How it works
 
 ```
-camera ──► Jetson: detect ─► predict ─► control ──► head turns the camera
+camera ──► detect ─► predict ─► control ──► head turns the camera
    ▲                                                        │
    └────────────────────────────────────────────────────────┘
 ```
@@ -50,7 +50,7 @@ camera ──► Jetson: detect ─► predict ─► control ──► head tur
 1. **Detection.** YOLO26n, accelerated with TensorRT, looks for the drone in each frame.
 2. **Digital zoom.** The detector only looks at a crop around the drone, so a distant drone appears large enough to be detected, at the cost of a single inference per frame.
 3. **Prediction.** A Kalman filter estimates where the drone is and how fast it moves. During short detection gaps it keeps the track alive by predicting the drone's position.
-4. **Control.** A controller turns the head at a speed proportional to the drone's distance from the image centre, about 20 times per second.
+4. **Control.** A controller turns the head at a speed proportional to the drone's distance from the image centre.
 
 The key idea of the thesis is that **every parameter is derived or measured instead of tuned by trial and error**: the filter's noise model comes from the drone's physical limits and from a calibration of the detector, and the controller's gain from the measured delay of the loop. This makes the tracker's behaviour predictable, and its errors explainable.
 
@@ -58,7 +58,7 @@ The key idea of the thesis is that **every parameter is derived or measured inst
 
 The system was tested in **14 outdoor flights** with two DJI drones of different size (Mini 4K and Matrice 4T), at 5 to 20 m, in seven manoeuvres from slow circles to fast, evasive flights.
 
-- **Fast:** the loop reacts about 60 ms after a frame arrives (about 100 ms including Bluetooth) and runs at 20 Hz on the Jetson.
+- **Fast:** the loop reacts about 60 ms after a frame arrives (about 100 ms including BLE RTT) and runs at 20 Hz on the Jetson.
 - **Long range:** with the digital zoom, a 29 cm drone stays tracked at about 20 m.
 - **Robust:** at least 91% of the detection gaps were bridged by the filter's prediction.
 - **Predictable:** the pointing error (2–19°) follows a simple model of the controller, confirmed in flight.
@@ -78,8 +78,6 @@ The Edelkrone head can normally be driven only from its smartphone app. By analy
 ## More
 
 - 📄 [Full thesis](thesis/Mattarelli_MSc_Thesis.pdf): methodology, experiments and results in detail
-- 📝 [Two-page summary: the tracking loop](reports/report_tracking_loop.pdf)
-- 📝 [Two-page summary: reverse engineering the head](reports/report_reverse_engineering.pdf)
 
 ## Author
 
